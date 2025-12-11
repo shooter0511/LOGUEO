@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Panel Tipo_Hora / Usuario / Código</title>
+<style>
+:root{--bg:#0f1724;--card:#0b1220;--muted:#9aa5b1;--accent:#4f46e5}
+*{box-sizing:border-box;font-family:Inter,system-ui}
+html,body{height:100%;margin:0;padding:0;background:#071029;color:#e6eef6;display:flex;justify-content:center;align-items:center;}
+.wrap{width:100%;max-width:1100px}
+.card{background:var(--card);border-radius:14px;padding:28px;box-shadow:0 10px 40px rgba(2,6,23,0.6);width:100%;}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.15);background:rgba(255,255,255,0.05);color:white}
+button.primary{background:linear-gradient(90deg,#4f46e5,#5b2bd9);border:none;padding:10px 16px;border-radius:12px;color:white;cursor:pointer;transition:.25s}
+button.primary:hover{transform:scale(1.04)}
+button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.2);padding:10px;border-radius:10px;color:#aaa;cursor:pointer;transition:.25s}
+button.ghost:hover{background:rgba(255,255,255,0.08)}
+#profileSelect{display:flex;gap:12px;justify-content:center;margin:20px 0}
+#loginForm,#soporteForm,#panel-screen{display:none}
+#realtimeClock{font-size:18px;font-weight:700;color:#aab4ff;text-align:center;margin-bottom:10px}
+.cleanSelect{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.2);background:rgba(79,70,229,0.25);color:white;font-size:15px;transition:.25s ease}
+.cleanSelect:hover{background:rgba(79,70,229,0.35);border-color:rgba(255,255,255,0.35)}
+.cleanSelect:focus{outline:none;background:rgba(79,70,229,0.45);box-shadow:0 0 10px rgba(79,70,229,0.7)}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{border:1px solid #888;padding:8px;text-align:center;position:relative}
+th{background:rgba(79,70,229,0.5)}
+.context-menu{position:absolute;background:var(--card);border:1px solid rgba(255,255,255,0.3);border-radius:8px;display:none;flex-direction:column;z-index:999}
+.context-menu button{background:transparent;border:none;color:white;padding:8px;cursor:pointer;text-align:left;width:100%;transition:.2s}
+.context-menu button:hover{background:rgba(79,70,229,0.3)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+
+<div id="realtimeClock">--:--:--</div>
+<h2 style="text-align:center;margin:0">Bienvenidos Equipo Indra</h2>
+
+<!-- LOGIN / PERFILES -->
+<div id="login-screen">
+  <p style="text-align:center;color:#9aa5b1">Selecciona un perfil para continuar.</p>
+  <div id="profileSelect">
+    <button id="selAdmin" class="primary" style="flex:1">Administrador</button>
+    <button id="selSoporte" class="primary" style="flex:1">Soporte</button>
+  </div>
+
+  <form id="loginForm" onsubmit="return false">
+    <h3>Login Administrador</h3>
+    <label>Usuario</label><input id="user">
+    <label>Clave</label><input id="pass" type="password">
+    <div style="margin-top:10px;display:flex;gap:10px">
+      <button id="btnLogin" class="primary" type="button">Entrar</button>
+      <button id="btnBackFromLogin" class="ghost" type="button">Volver</button>
+    </div>
+  </form>
+
+  <form id="soporteForm" onsubmit="return false">
+    <h3>Registro Soporte</h3>
+    <label>Tipo de hora</label>
+    <select id="sup_tipo" class="cleanSelect">
+      <optgroup label="General">
+        <option value="Ingreso">Hora de ingreso</option>
+        <option value="Salida">Hora de salida</option>
+      </optgroup>
+      <optgroup label="Break_Mañana">
+        <option value="Entrada Break">Entrada de Break</option>
+        <option value="Salida Break">Salida de Break</option>
+      </optgroup>
+      <optgroup label="Break_Tarde">
+        <option value="Entrada Break">Entrada de Break</option>
+        <option value="Salida Break">Salida de Break</option>
+      </optgroup>
+      <optgroup label="Almuerzo">
+        <option value="Entrada Almuerzo">Entrada de Almuerzo</option>
+        <option value="Salida Almuerzo">Salida de Almuerzo</option>
+      </optgroup>
+    </select>
+
+    <label>Usuario</label>
+    <select id="sup_user" class="cleanSelect" required>
+      <option value="">Selecciona tu usuario</option>
+      <option>BEVANEGAS</option><option>AFGARZON</option><option>HFTOVAR</option>
+      <option>JMARTINEZAR</option><option>JRPULIDO</option><option>JSACOSTA</option>
+      <option>DFHERNANDEZ</option><option>LAGARZON</option><option>MFTRIANA</option>
+      <option>HLEURO</option><option>JOJPATINO</option><option>BCCASAS</option>
+      <option>LNARCINIEGAS</option><option>DALIZARAZO</option><option>YSCASTRO</option>
+      <option>YYASO</option>
+    </select>
+
+    <label>Código</label>
+    <input id="sup_code" required placeholder="ej. ABC123">
+
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="supSave" class="primary" type="button">Registrar</button>
+      <button id="btnBackFromSoporte" class="ghost" type="button">Volver</button>
+    </div>
+  </form>
+</div>
+
+<!-- PANEL PRINCIPAL -->
+<div id="panel-screen">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h3 style="margin:0">Panel — Celdas</h3>
+      <p style="margin:0;color:#9aa5b1">Tipo_Hora / Usuario / Código / Fecha / Dirección</p>
+    </div>
+    <button id="btnLogout" class="ghost">Cerrar sesión</button>
+  </div>
+
+  <div style="margin-top:12px;display:flex;gap:10px">
+    <input id="search" placeholder="Buscar..." style="flex:1">
+    <button id="btnExport" class="primary">Exportar Excel</button>
+  </div>
+
+  <div id="grid"></div>
+</div>
+
+<!-- MENÚ CONTEXTUAL -->
+<div id="contextMenu" class="context-menu">
+  <button id="editRow">Editar</button>
+  <button id="copyRow">Copiar</button>
+  <button id="deleteRow">Eliminar</button>
+  <button id="clearRow">Suprimir</button>
+</div>
+
+</div>
+</div>
+
+<script>
+/* ---------------- RELOJ ---------------- */
+function updateClock(){document.getElementById("realtimeClock").textContent=new Date().toLocaleTimeString();}
+setInterval(updateClock,1000);updateClock();
+
+/* ---------------- STORAGE ---------------- */
+const STORAGE_KEY="celdas_db";
+const load=()=>JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]");
+const save=d=>localStorage.setItem(STORAGE_KEY,JSON.stringify(d));
+const newId=()=>Date.now()+""+Math.floor(Math.random()*9999);
+
+/* ---------------- ELEMENTOS ---------------- */
+const selAdmin=document.getElementById("selAdmin");
+const selSoporte=document.getElementById("selSoporte");
+const profileSelect=document.getElementById("profileSelect");
+const loginForm=document.getElementById("loginForm");
+const soporteForm=document.getElementById("soporteForm");
+const loginScreen=document.getElementById("login-screen");
+const panelScreen=document.getElementById("panel-screen");
+const btnBackFromLogin=document.getElementById("btnBackFromLogin");
+const btnBackFromSoporte=document.getElementById("btnBackFromSoporte");
+const btnLogin=document.getElementById("btnLogin");
+const btnLogout=document.getElementById("btnLogout");
+const btnExport=document.getElementById("btnExport");
+const grid=document.getElementById("grid");
+const sup_tipo=document.getElementById("sup_tipo");
+const sup_user=document.getElementById("sup_user");
+const sup_code=document.getElementById("sup_code");
+const user=document.getElementById("user");
+const pass=document.getElementById("pass");
+const contextMenu=document.getElementById("contextMenu");
+let selectedRowId=null;
+
+/* ---------------- PERFIL ---------------- */
+selAdmin.onclick=()=>{profileSelect.style.display='none';soporteForm.style.display='none';loginForm.style.display='block';};
+selSoporte.onclick=()=>{profileSelect.style.display='none';loginForm.style.display='none';soporteForm.style.display='block';};
+btnBackFromLogin.onclick=()=>{loginForm.style.display='none';profileSelect.style.display='flex';};
+btnBackFromSoporte.onclick=()=>{soporteForm.style.display='none';profileSelect.style.display='flex';};
+
+/* ---------------- LOGIN ADMIN ---------------- */
+let intentos=3;
+btnLogin.onclick=()=>{ 
+  if((user.value==="RNLOZANO"||user.value==="AFGARZON") && (pass.value==="123456789"||pass.value==="Shooter052411++**")){ 
+    sessionStorage.setItem('perfil','admin');showPanel();intentos=3; 
+  } else { 
+    intentos--; 
+    if(intentos>0){alert(`Clave errónea. Te quedan ${intentos} intento(s).`); pass.value="";} 
+    else{alert("Número de intentos superado. Error de seguridad."); intentos=3;location.reload();}
+  } 
+};
+pass.addEventListener("keypress", e=>{if(e.key==="Enter"){btnLogin.click();}});
+
+/* ---------------- REGISTRO SOPORTE ---------------- */
+function registrarSoporte(){
+  if(!sup_user.value||!sup_code.value){alert("Complete todos los campos"); return;}
+  const fechaHora=new Date().toLocaleString();
+  const nuevoRegistro={id:newId(),tipo_hora:sup_tipo.value,usuario:sup_user.value,codigo:sup_code.value,datetime:fechaHora,ubicacion:"Cargando..."};
+  const arr=load(); arr.unshift(nuevoRegistro); save(arr);
+  alert("Registro guardado con éxito. Hasta pronto.");
+  sup_user.value=""; sup_code.value=""; sup_tipo.value="Ingreso"; soporteForm.style.display='none'; profileSelect.style.display='flex';
+  navigator.geolocation.getCurrentPosition(pos=>{ 
+    fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`)
+    .then(r=>r.json()).then(data=>{
+      nuevoRegistro.ubicacion=data.display_name||"Ubicación desconocida"; 
+      const actual=load().map(r=>r.id===nuevoRegistro.id?nuevoRegistro:r); save(actual); renderGrid();
+    }); 
+  });
+}
+supSave.onclick=registrarSoporte;
+sup_user.addEventListener("keypress",e=>{if(e.key==="Enter") registrarSoporte();});
+sup_code.addEventListener("keypress",e=>{if(e.key==="Enter") registrarSoporte();});
+
+/* ---------------- PANEL ---------------- */
+function showPanel(){loginScreen.style.display='none';panelScreen.style.display='block';renderGrid();}
+function renderGrid(){
+  const arr=load(); arr.sort((a,b)=>new Date(b.datetime)-new Date(a.datetime));
+  let tabla=`<table><tr><th>Tipo Hora</th><th>Usuario</th><th>Código</th><th>Fecha y Hora</th><th>Ubicación</th><th>Acciones</th></tr>`;
+  arr.forEach(x=>{
+    tabla+=`<tr data-id="${x.id}">
+      <td contenteditable="true">${x.tipo_hora}</td>
+      <td contenteditable="true">${x.usuario}</td>
+      <td contenteditable="true">${x.codigo}</td>
+      <td>${x.datetime}</td>
+      <td>${x.ubicacion}</td>
+      <td><button class="ghost" onclick="eliminarRegistro('${x.id}')">Eliminar</button></td>
+    </tr>`;
+  });
+  tabla+="</table>"; grid.innerHTML=tabla;
+
+  // Detectar cambios de edición
+  grid.querySelectorAll('tr[data-id]').forEach(tr=>{
+    tr.addEventListener('blur',e=>{
+      const id=tr.getAttribute('data-id');
+      const arr=load().map(r=>r.id===id?{
+        ...r,
+        tipo_hora:tr.cells[0].textContent,
+        usuario:tr.cells[1].textContent,
+        codigo:tr.cells[2].textContent
+      }:r);
+      save(arr);
+    }, true);
+    
+    tr.addEventListener('contextmenu',e=>{
+      e.preventDefault();
+      selectedRowId=tr.getAttribute('data-id');
+      contextMenu.style.top=e.pageY+'px';
+      contextMenu.style.left=e.pageX+'px';
+      contextMenu.style.display='flex';
+    });
+  });
+}
+
+/* ---------------- ELIMINAR ---------------- */
+function eliminarRegistro(id){if(confirm("¿Desea eliminar este registro?")){save(load().filter(r=>r.id!==id));renderGrid();}}
+
+/* ---------------- LOGOUT ---------------- */
+btnLogout.onclick=()=>{location.reload();};
+
+/* ---------------- EXPORTAR EXCEL ---------------- */
+btnExport.onclick=()=>{
+  const arr=load();
+  if(arr.length===0){alert("No hay datos"); return;}
+  arr.sort((a,b)=>new Date(b.datetime)-new Date(a.datetime));
+  let html=`<table border="1"><tr><th>Tipo Hora</th><th>Usuario</th><th>Código</th><th>Fecha y Hora</th><th>Ubicación</th></tr>`;
+  arr.forEach(r=>{html+=`<tr><td>${r.tipo_hora}</td><td>${r.usuario}</td><td>${r.codigo}</td><td>${r.datetime}</td><td>${r.ubicacion}</td></tr>`;});
+  html+="</table>";
+  const blob=new Blob([html],{type:"application/vnd.ms-excel"});
+  const url=URL.createObjectURL(blob); const a=document.createElement("a"); a.href=url;a.download="registro_celdas.xls";a.click(); URL.revokeObjectURL(url);
+};
+
+/* ---------------- ASIGNACION AUTOMATICA DE CODIGOS ---------------- */
+document.addEventListener("DOMContentLoaded",()=>{
+  const codigosUsuarios={ "AFGARZON":"589516","LNARCINIEGAS":"594272","BEVANEGAS":"588955","HFTOVAR":"589521","JMARTINEZAR":"589563","JRPULIDO":"589674","JSACOSTA":"","DFHERNANDEZ":"576128","LAGARZON":"","MFTRIANA":"578997","HLEURO":"584560","JOJPATINO":"592721","BCCASAS":"594274","DALIZARAZO":"","YSCASTRO":"839187","YYASO":"498446"};
+  sup_user.addEventListener("change",()=>{sup_code.value=codigosUsuarios[sup_user.value]??"";});
+});
+
+/* ---------------- MENÚ CONTEXTUAL ---------------- */
+document.body.addEventListener('click',()=>{contextMenu.style.display='none';});
+document.getElementById('editRow').addEventListener('click',()=>{
+  if(!selectedRowId) return;
+  const row=document.querySelector(`tr[data-id="${selectedRowId}"]`);
+  row.cells[0].focus();
+  contextMenu.style.display='none';
+});
+document.getElementById('copyRow').addEventListener('click',()=>{
+  if(!selectedRowId) return;
+  const row=document.querySelector(`tr[data-id="${selectedRowId}"]`);
+  const texto=Array.from(row.cells).slice(0,5).map(td=>td.textContent).join("\t");
+  navigator.clipboard.writeText(texto);
+  contextMenu.style.display='none';
+});
+document.getElementById('deleteRow').addEventListener('click',()=>{if(selectedRowId) eliminarRegistro(selectedRowId); contextMenu.style.display='none';});
+document.getElementById('clearRow').addEventListener('click',()=>{
+  if(!selectedRowId) return;
+  const row=document.querySelector(`tr[data-id="${selectedRowId}"]`);
+  row.cells[0].textContent=""; row.cells[1].textContent=""; row.cells[2].textContent="";
+  const arr=load().map(r=>r.id===selectedRowId?{...r,tipo_hora:"",usuario:"",codigo:""}:r); save(arr);
+  contextMenu.style.display='none';
+});
+</script>
+</body>
+</html>
